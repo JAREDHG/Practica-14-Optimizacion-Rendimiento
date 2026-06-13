@@ -1,0 +1,103 @@
+<?php
+
+namespace App\Http\Controllers;
+
+use Illuminate\Http\Request;
+use App\Models\User;
+use Illuminate\Support\Facades\Hash;
+use Illuminate\Validation\ValidationException;
+use Illuminate\Support\Facades\Gate;
+
+class AuthController extends Controller
+{
+    // register() - Valida y crea el usuario, retorna token
+    public function register(Request $request)
+    {
+        $request->validate([
+            'name'     => 'required|string|max:255',
+            'email'    => 'required|email|unique:users',
+            'password' => 'required|min:8|confirmed',
+        ]);
+
+        $user = User::create([
+            'name' => $request->name,
+            'email' => $request->email,
+            'password' => Hash::make($request->password), // Encriptamos la contraseña
+        ]);
+
+        $token = $user->createToken('auth-token')->plainTextToken;
+
+        return response()->json(['token' => $token, 'user' => $user], 201);
+    }
+
+    /**
+     * @OA\Post(
+     * path="/api/v1/login",
+     * tags={"Autenticación"},
+     * summary="Iniciar sesión",
+     * @OA\RequestBody(
+     * required=true,
+     * @OA\JsonContent(
+     * required={"email","password"},
+     * @OA\Property(property="email",    type="string", example="admin@test.com"),
+     * @OA\Property(property="password", type="string", example="password123")
+     * )
+     * ),
+     * @OA\Response(
+     * response=200,
+     * description="Login exitoso",
+     * @OA\JsonContent(
+     * @OA\Property(property="token", type="string"),
+     * @OA\Property(property="user",  type="object")
+     * )
+     * ),
+     * @OA\Response(response=401, description="Credenciales incorrectas")
+     * )
+     */
+    public function login(Request $request)
+    {
+        $request->validate([
+            'email' => 'required|email',
+            'password' => 'required'
+        ]);
+
+        $user = User::where('email', $request->email)->first();
+
+        // Validamos que el usuario exista y la contraseña sea correcta
+        if (!$user || !Hash::check($request->password, $user->password)) {
+            throw ValidationException::withMessages([
+                'email' => ['Las credenciales proporcionadas son incorrectas.'],
+            ]);
+        }
+
+        $token = $user->createToken('auth-token')->plainTextToken;
+
+        return response()->json(['token' => $token, 'user' => $user], 200);
+    }
+
+    // logout() - Elimina el token actual
+    public function logout(Request $request)
+    {
+        // Elimina el token de la base de datos para que ya no sea válido
+        $request->user()->currentAccessToken()->delete();
+
+        return response()->json(['message' => 'Sesión cerrada correctamente'], 200);
+    }
+
+    // me() - Retorna el usuario autenticado
+    public function me(Request $request)
+    {
+        $user = $request->user();
+        return response()->json([
+            'id'       => $user->id,
+            'name'     => $user->name,
+            'email'    => $user->email,
+            'role'      => $user->role,
+            'permisos' => [
+                'crear'    => Gate::allows('crear-producto'),
+                'editar'   => Gate::allows('editar-producto'),
+                'eliminar' => Gate::allows('eliminar-producto'),
+            ],
+        ]);
+    }
+}

@@ -1,0 +1,37 @@
+{
+    "openapi": "3.0.0",
+    "info": {
+        "title": "Mi Tienda Online API",
+        "description": "API REST para gestión de tienda Vue + Laravel",
+        "version": "1.0.0"
+    },
+    "servers": [
+        {
+            "url": "http://localhost:8000"
+        }
+    ],
+    "components": {
+        "securitySchemes": {
+            "bearerAuth": {
+                "type": "http",
+                "scheme": "bearer",
+                "bearerFormat": "sanctum-token"
+            }
+        }
+    },
+    "paths": {
+        "/api/v1/login": {
+            "post": {
+                "summary": "Iniciar sesión",
+                "tags": [
+                    "Autenticación"
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Login exitoso"
+                    }
+                }
+            }
+        }
+    }
+}

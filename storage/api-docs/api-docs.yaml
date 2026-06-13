@@ -1,0 +1,126 @@
+openapi: 3.0.0
+info:
+  title: Mi Tienda Online API
+  description: API REST para gestión de tienda Vue + Laravel
+  version: 1.0.0
+  contact:
+    email: admin@tienda.com
+components:
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: sanctum-token
+paths:
+  /api/v1/login:
+    post:
+      tags:
+        - Autenticación
+      summary: Iniciar sesión
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+                - email
+                - password
+              properties:
+                email:
+                  type: string
+                  example: admin@test.com
+                password:
+                  type: string
+                  example: password123
+      responses:
+        '200':
+          description: Login exitoso
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  token:
+                    type: string
+                  user:
+                    type: object
+        '401':
+          description: Credenciales incorrectas
+
+  /api/v1/productos:
+    get:
+      tags:
+        - Productos
+      summary: Listar productos
+      responses:
+        '200':
+          description: Lista de productos obtenida exitosamente
+    post:
+      tags:
+        - Productos
+      summary: Crear producto
+      security:
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+                - nombre
+                - precio
+              properties:
+                nombre:
+                  type: string
+                precio:
+                  type: number
+      responses:
+        '201':
+          description: Producto creado exitosamente
+
+  /api/v1/productos/{id}:
+    get:
+      tags:
+        - Productos
+      summary: Ver detalle de producto
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        '200':
+          description: Detalle del producto
+    put:
+      tags:
+        - Productos
+      summary: Actualizar producto
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        '200':
+          description: Producto actualizado
+    delete:
+      tags:
+        - Productos
+      summary: Eliminar producto
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        '204':
+          description: Producto eliminado
