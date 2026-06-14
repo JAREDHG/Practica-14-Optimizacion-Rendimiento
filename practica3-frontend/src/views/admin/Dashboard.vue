@@ -46,9 +46,13 @@
 </template>
 
 <script setup>
-import { ref, computed, onMounted } from 'vue'
+import { ref, computed, onMounted, defineAsyncComponent } from 'vue'
 import { getProductos } from '../../services/productoService'
-import AdminNotificaciones from './AdminNotificaciones.vue'
+
+// Importación asíncrona para Lazy Loading (Paso 4.7)
+const AdminNotificaciones = defineAsyncComponent(() => 
+  import('./AdminNotificaciones.vue')
+)
 
 const productos = ref([])
 

@@ -27,18 +27,17 @@
 
 <script setup>
 import { ref, onMounted } from 'vue'
-import axios from 'axios'
+import api from '../services/api'
 
 const productosDestacados = ref([])
 
 onMounted(async () => {
   try {
-    const respuesta = await axios.get('http://127.0.0.1:8000/api/productos')
+    const respuesta = await api.get('/productos') 
     
-    // Vamos a imprimir qué recibimos exactamente en la consola
     console.log('Respuesta completa:', respuesta.data)
     
-    // Si tu API devuelve { "data": [...] }, debemos acceder así:
+    // Si tu API devuelve { "data": [...] }, accedemos a la propiedad data
     const listaProductos = Array.isArray(respuesta.data) ? respuesta.data : respuesta.data.data
     
     productosDestacados.value = listaProductos.slice(0, 3)

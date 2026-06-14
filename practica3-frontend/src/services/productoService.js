@@ -2,7 +2,7 @@ import axios from 'axios'
 import { useAuthStore } from '../stores/auth' // 1. Importa tu store de auth
 
 const api = axios.create({
-  baseURL: 'http://localhost:8000/api'
+  baseURL: 'http://localhost:8000/api/v1'
 })
 
 // 2. Función auxiliar para obtener los headers con el token

@@ -9,11 +9,9 @@ use App\Http\Controllers\CategoriaController;
 use App\Http\Controllers\PedidoController;
 use App\Http\Controllers\Api\V2\ProductoController as V2ProductoController;
 
-// --- RUTA PARA BROADCASTING ---
-Broadcast::routes(['middleware' => ['auth:sanctum']]);
-
 // ────────── Versión 1 ──────────
 Route::prefix('v1')->name('v1.')->group(function () {
+    Broadcast::routes(['middleware' => ['auth:sanctum']]);
     
     // Rutas públicas v1
     Route::post('/register', [AuthController::class, 'register']);

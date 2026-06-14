@@ -19,14 +19,19 @@
 
 <script setup>
 import { onMounted, ref } from 'vue'
-import axios from 'axios'
+import { getCategorias } from '../services/categoriaService' // Importación centralizada
 
 const props = defineProps({ filtros: Object })
 const categorias = ref([])
 
 onMounted(async () => {
-  const { data } = await axios.get('http://localhost:8000/api/categorias')
-  categorias.value = data.data
+  try {
+    // Al usar el servicio, automáticamente se apunta a /api/v1/categorias
+    const { data } = await getCategorias()
+    categorias.value = data.data || data
+  } catch (error) {
+    console.error('Error al cargar categorías:', error)
+  }
 })
 
 const limpiarFiltros = () => {

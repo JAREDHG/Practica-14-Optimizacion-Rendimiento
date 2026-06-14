@@ -14,13 +14,12 @@
 
 <script setup>
 import { ref, onMounted, onUnmounted } from 'vue'
-import echo from '@/plugins/echo'
 
 const pedidosNuevos = ref([])
 const alertasStock = ref([])
+let echoInstance = null 
 
-onMounted(() => {
-  // Validación crítica: Solo conectar si tenemos un token en localStorage
+onMounted(async () => {
   const token = localStorage.getItem('token')
   
   if (!token) {
@@ -28,7 +27,10 @@ onMounted(() => {
     return
   }
 
-  echo.private('admin-panel')
+  const { default: echo } = await import('@/plugins/echo')
+  echoInstance = echo
+
+  echoInstance.private('admin-panel')
     .listen('NuevoPedidoRecibido', (e) => {
       pedidosNuevos.value.unshift(e)
       setTimeout(() => {
@@ -42,8 +44,9 @@ onMounted(() => {
 })
 
 onUnmounted(() => {
-  // Desconectar al destruir el componente para evitar fugas de memoria
-  echo.leave('admin-panel')
+  if (echoInstance) {
+    echoInstance.leave('admin-panel')
+  }
 })
 </script>
 

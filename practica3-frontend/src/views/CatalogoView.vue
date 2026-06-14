@@ -45,7 +45,7 @@
 <script setup>
 import { ref, watch, onMounted } from 'vue'
 import { useRouter, useRoute } from 'vue-router'
-import axios from 'axios'
+import { getProductos, deleteProducto } from '../services/productoService'
 import { useCarritoStore } from '../stores/carrito'
 import { useFiltros } from '../composables/useFiltros'
 import { useAuthStore } from '../stores/auth'
@@ -66,24 +66,16 @@ onMounted(() => {
 
 const cargarProductos = async () => {
   try {
-    const { data } = await axios.get('http://localhost:8000/api/productos', {
-      params: { ...filtros }
-    })
+    const { data } = await getProductos(filtros) 
     resultado.value = data
   } catch (error) {
     console.error('Error al cargar:', error)
   }
 }
 
-const irAEditar = (id) => router.push({
-  name: 'EditarProducto',
-  params: {id: id}
-})
-const irACrear = () => router.push('/admin/crear')
-
 const eliminarProducto = async (id) => {
   if (confirm('¿Estás seguro?')) {
-    await axios.delete(`http://localhost:8000/api/productos/${id}`)
+    await deleteProducto(id)
     cargarProductos()
   }
 }

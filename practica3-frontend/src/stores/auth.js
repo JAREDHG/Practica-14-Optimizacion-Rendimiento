@@ -13,7 +13,7 @@ export const useAuthStore = defineStore('auth', () => {
   // Función de Login
   const login = async (credenciales) => {
     try {
-      const respuesta = await axios.post('http://localhost:8000/api/login', credenciales)
+      const respuesta = await axios.post('http://localhost:8000/api/v1/login', credenciales)
       token.value = respuesta.data.token
       user.value = respuesta.data.user
       permisos.value = respuesta.data.permisos
@@ -32,7 +32,7 @@ export const useAuthStore = defineStore('auth', () => {
 
   const fetchUser = async () => {
     try {
-      const respuesta = await axios.get('http://localhost:8000/api/me', {
+      const respuesta = await axios.get('http://localhost:8000/api/v1/me', {
         headers: {
           Authorization: `Bearer ${token.value}`
         }
